@@ -3,7 +3,7 @@ import { WorkerCommand, WorkerMessage } from './messages';
 import { Producer } from './producer';
 import { ProducerSettings } from './producer-settings';
 
-const SEED = 1;
+const SEED = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
 
 let producer: Producer;
 
