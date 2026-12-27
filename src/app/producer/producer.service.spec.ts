@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FakeWorker, useFakeWorkers } from './fake-worker';
 import { createMetrics } from './metrics';
@@ -12,6 +13,8 @@ describe('ProducerService', () => {
 
   beforeEach(() => {
     workers = useFakeWorkers();
+    const page = { baseURI: 'https://example.com/live-dashboard/' };
+    TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: page }] });
     service = TestBed.inject(ProducerService);
   });
 
@@ -27,7 +30,7 @@ describe('ProducerService', () => {
     expect(workers[0].commands).toEqual([
       {
         type: 'start',
-        wasmUrl: new URL('generator.wasm', document.baseURI).href,
+        wasmUrl: 'https://example.com/live-dashboard/generator.wasm',
         settings: DEFAULT_SETTINGS,
       },
     ]);
