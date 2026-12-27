@@ -21,8 +21,6 @@
     @if (producer.status() === 'error') {
       <span class="failure">{{ producer.error() }}.</span>
       <a routerLink="/">Retry on the dashboard</a>
-    } @else if (applied() && producer.status() === 'running') {
-      New run started. <a routerLink="/">View dashboard</a>
     }
   </p>
 </form>

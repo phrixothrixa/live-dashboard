@@ -44,4 +44,13 @@ describe('App', () => {
     expect(workers).toHaveLength(1);
     expect(workers[0].terminated).toBe(false);
   });
+
+  it('should open the dashboard with the new run after apply', async () => {
+    await openPage('/settings');
+    page.querySelector('button')!.click();
+    await fixture.whenStable();
+
+    expect(page.querySelector('h2')?.textContent).toBe('Market');
+    expect(workers).toHaveLength(2);
+  });
 });

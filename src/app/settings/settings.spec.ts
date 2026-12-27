@@ -78,24 +78,9 @@ describe('Settings', () => {
     ]);
   });
 
-  it('should confirm the new run once it has started, until the next edit', async () => {
-    await apply();
-    expect(page.textContent).not.toContain('New run started');
-
-    workers[1].reply({ type: 'started' });
+  it('should show why the producer failed', async () => {
+    workers[0].reply({ type: 'error', message: 'generator.wasm failed to load (404)' });
     await fixture.whenStable();
-    expect(page.textContent).toContain('New run started');
-
-    await enter('instrumentCount', '6');
-    expect(page.textContent).not.toContain('New run started');
-  });
-
-  it('should show why the new run could not start', async () => {
-    await apply();
-    workers[1].reply({ type: 'error', message: 'generator.wasm failed to load (404)' });
-    await fixture.whenStable();
-
     expect(page.textContent).toContain('generator.wasm failed to load (404)');
-    expect(page.textContent).not.toContain('New run started');
   });
 });

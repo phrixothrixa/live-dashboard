@@ -1,6 +1,6 @@
-import { Component, inject, linkedSignal, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, max, min, validate } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ProducerSettings, SETTING_LIMITS } from '../producer/producer-settings';
 import { ProducerService } from '../producer/producer.service';
 
@@ -18,6 +18,7 @@ const FIELDS: { key: keyof ProducerSettings; label: string }[] = [
 })
 export class Settings {
   protected readonly producer = inject(ProducerService);
+  private readonly router = inject(Router);
   private readonly model = signal(this.producer.settings());
 
   protected readonly fields = FIELDS;
@@ -37,11 +38,10 @@ export class Settings {
       submission: {
         action: async () => {
           this.producer.apply(this.model());
-          this.applied.set(true);
+          await this.router.navigateByUrl('/');
         },
         onInvalid: (root) => root().errorSummary()[0].fieldTree().focusBoundControl(),
       },
     },
   );
-  protected readonly applied = linkedSignal({ source: this.model, computation: () => false });
 }
