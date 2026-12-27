@@ -38,6 +38,15 @@ describe('App', () => {
     expect(document.title).toBe('Settings | Live dashboard');
   });
 
+  it('should mark the current page in the navigation, also with a query string', async () => {
+    const current = () =>
+      Array.from(page.querySelectorAll('[aria-current=page]'), (link) => link.textContent);
+    await openPage('/?utm_source=mail');
+    expect(current()).toEqual(['Dashboard']);
+    await openPage('/settings?utm_source=mail');
+    expect(current()).toEqual(['Settings']);
+  });
+
   it('should open the dashboard for an unknown address', async () => {
     await openPage('/nothing-here');
     expect(page.querySelector('h2')?.textContent).toBe('Market');
