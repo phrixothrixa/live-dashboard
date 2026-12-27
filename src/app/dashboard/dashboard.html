@@ -1,0 +1,55 @@
+<div class="toolbar">
+  <h2>Market</h2>
+  <span class="status" role="status" [class]="producer.status()">
+    {{ producer.status() | titlecase }}
+  </span>
+  @if (producer.status() === 'running' || producer.status() === 'paused') {
+    <button
+      type="button"
+      (click)="producer.status() === 'running' ? producer.pause() : producer.resume()"
+    >
+      {{ producer.status() === 'running' ? 'Pause' : 'Resume' }}
+    </button>
+  }
+</div>
+
+@if (producer.status() === 'error') {
+  <div class="failure" role="alert">
+    <p>{{ producer.error() }}.</p>
+    <p>
+      Press Retry to start a new run. If it still fails, check your internet connection and reload
+      the page.
+    </p>
+    <p class="attempt">Last attempt: {{ producer.failedAt() | date: 'mediumTime' }}</p>
+    <button type="button" (click)="producer.apply(producer.settings())">Retry</button>
+  </div>
+} @else {
+  <div class="table" role="region" aria-label="Market data" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Symbol</th>
+          <th scope="col">Last price</th>
+          <th scope="col">Spread</th>
+          <th scope="col">Volume</th>
+          <th scope="col">VWAP</th>
+          <th scope="col">Imbalance</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of producer.metrics(); track row.symbol) {
+          <tr>
+            <th scope="row">{{ row.symbol }}</th>
+            <td>
+              {{ row.lastPriceCents === null ? '—' : (row.lastPriceCents / 100 | currency) }}
+            </td>
+            <td>{{ row.spreadCents === null ? '—' : (row.spreadCents / 100 | currency) }}</td>
+            <td>{{ row.volume | number }}</td>
+            <td>{{ row.vwapCents === null ? '—' : (row.vwapCents / 100 | currency) }}</td>
+            <td>{{ row.imbalance === null ? '—' : (row.imbalance | number: '1.2-2') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,28 @@
+<h2>Settings</h2>
+
+<form [formRoot]="form">
+  @for (field of fields; track field.key) {
+    <div class="field">
+      <label [for]="field.key">{{ field.label }}</label>
+      <input
+        type="number"
+        [id]="field.key"
+        [formField]="form[field.key]"
+        [attr.aria-invalid]="form[field.key]().invalid()"
+        [attr.aria-describedby]="field.key + '-hint'"
+      />
+      <p class="hint" [id]="field.key + '-hint'" [class.invalid]="form[field.key]().invalid()">
+        Enter a whole number from {{ limits[field.key].min }} to {{ limits[field.key].max }}.
+      </p>
+    </div>
+  }
+  <button type="submit">Apply</button>
+  <p role="status">
+    @if (producer.status() === 'error') {
+      <span class="failure">{{ producer.error() }}.</span>
+      <a routerLink="/">Retry on the dashboard</a>
+    } @else if (applied() && producer.status() === 'running') {
+      New run started. <a routerLink="/">View dashboard</a>
+    }
+  </p>
+</form>
