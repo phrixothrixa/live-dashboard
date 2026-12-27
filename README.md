@@ -15,6 +15,8 @@ npm run build  # output in dist/
 
 `npm start`, `npm test` and `npm run build` compile `wasm/generator.ts` to `wasm/generator.wasm` first. Use them instead of calling `ng` directly.
 
+After a change in `wasm/`, run `npm run build:wasm` in a second terminal: a running `npm start` then reloads the page. A running `npm test` doesn't notice the new file, so restart it.
+
 Every push to `main` runs the tests and, if they pass, deploys to GitHub Pages.
 
 ## Decisions
