@@ -48,6 +48,7 @@ describe('ProducerService', () => {
     const metrics = startWithTrades();
 
     service.pause();
+    workers[0].reply({ type: 'snapshot', metrics });
     expect(service.status()).toBe('paused');
     service.resume();
     expect(service.status()).toBe('running');
@@ -70,6 +71,8 @@ describe('ProducerService', () => {
     expect(service.metrics()).toEqual(createMetrics(2));
     workers[1].reply({ type: 'started' });
     expect(service.status()).toBe('running');
+    service.pause();
+    expect(workers[1].commands.at(-1)).toEqual({ type: 'pause' });
   });
 
   it('should ignore late results from the previous run', () => {
