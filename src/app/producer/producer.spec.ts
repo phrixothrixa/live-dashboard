@@ -37,4 +37,13 @@ describe('Producer', () => {
     vi.advanceTimersByTime(500);
     expect(volumes).toEqual([30, 60, 90]);
   });
+
+  it('should not hide a crash of the generator', () => {
+    const crash = () => {
+      throw new Error('unreachable');
+    };
+    const settings = { instrumentCount: 1, updatesPerBatch: 1, batchIntervalMs: 500 };
+    new Producer(settings, crash, () => {}).resume();
+    expect(() => vi.advanceTimersByTime(500)).toThrow('unreachable');
+  });
 });
