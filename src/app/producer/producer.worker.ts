@@ -3,7 +3,6 @@ import { WorkerCommand, WorkerMessage } from './messages';
 import { Producer } from './producer';
 import { ProducerSettings } from './producer-settings';
 
-// Fixed so that a run can be repeated. Must not be 0, see random() in wasm/generator.ts.
 const SEED = 1;
 
 let producer: Producer;
@@ -27,7 +26,7 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerCommand>) => {
 });
 
 async function start(wasmUrl: string, settings: ProducerSettings): Promise<void> {
-  const response = await fetch(wasmUrl);
+  const response = await fetch(wasmUrl, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(`generator.wasm failed to load (${response.status})`);
   }
