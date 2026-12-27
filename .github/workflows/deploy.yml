@@ -1,0 +1,36 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Two deploys at once could publish the older push last.
+concurrency: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base-href /live-dashboard/
+      # GitHub Pages looks for a real file at /settings. Its 404 page has to be the app.
+      - run: cp dist/live-dashboard/browser/index.html dist/live-dashboard/browser/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/live-dashboard/browser
+      - id: deploy
+        uses: actions/deploy-pages@v5
