@@ -1,6 +1,5 @@
 import { addBatch, createMetrics } from './metrics';
 
-// instrument, price, trade quantity, bid, ask, bid quantity, ask quantity
 const FIRST_TRADE = [0, 10000, 10, 9996, 10000, 500, 500];
 const SECOND_TRADE = [0, 10200, 30, 10196, 10200, 600, 400];
 
@@ -51,6 +50,12 @@ describe('metrics', () => {
     expect(metrics[0]).toEqual(WORKED_EXAMPLE);
     expect(metrics[1]).toEqual(createMetrics(3)[1]);
     expect(metrics[2]).toMatchObject({ volume: 7, vwapCents: 500, spreadCents: 1, imbalance: -1 });
+  });
+
+  it('should have zero imbalance when both sides are equal', () => {
+    const metrics = createMetrics(1);
+    addBatch(metrics, Int32Array.from(FIRST_TRADE));
+    expect(metrics[0].imbalance).toBe(0);
   });
 
   it('should have no imbalance when the order book is empty', () => {
