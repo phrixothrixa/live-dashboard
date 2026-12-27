@@ -48,5 +48,4 @@ Thumbs.db
 /BRIEF.md
 
 # Claude Code, local only
-/.claude/worktrees/
-/.claude/settings.local.json
+/.claude/
