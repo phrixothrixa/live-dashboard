@@ -32,6 +32,12 @@ describe('App', () => {
     expect(page.querySelector('h1')?.textContent).toContain('Live dashboard');
   });
 
+  it('should name each page in the browser tab', async () => {
+    expect(document.title).toBe('Market | Live dashboard');
+    await openPage('/settings');
+    expect(document.title).toBe('Settings | Live dashboard');
+  });
+
   it('should open the dashboard for an unknown address', async () => {
     await openPage('/nothing-here');
     expect(page.querySelector('h2')?.textContent).toBe('Market');

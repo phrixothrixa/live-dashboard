@@ -3,7 +3,7 @@ import { Dashboard } from './dashboard/dashboard';
 import { Settings } from './settings/settings';
 
 export const routes: Routes = [
-  { path: '', component: Dashboard },
-  { path: 'settings', component: Settings },
+  { path: '', title: 'Market | Live dashboard', component: Dashboard },
+  { path: 'settings', title: 'Settings | Live dashboard', component: Settings },
   { path: '**', redirectTo: '' },
 ];
