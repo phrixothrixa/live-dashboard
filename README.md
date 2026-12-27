@@ -25,5 +25,5 @@ Every push to `main` runs the tests and, if they pass, deploys to GitHub Pages.
 - **One worker per run.** Apply ends the old worker and starts a new one through `switchMap`, so late results can't reach the new run.
 - **One flat `Int32Array` per batch.** Wasm writes seven whole numbers per trade, and TypeScript reads them in place without creating objects.
 - **Whole cents everywhere.** The sums stay exact. Rounding and currency formatting happen only in the templates.
-- **A random seed per run.** Every run shows different prices. Tests pass a fixed seed, so they always see the same data.
+- **A random seed per run.** Every run shows different prices. The generator tests pass a fixed seed, so they always see the same data.
 - **No UI, state or table library.** One table, one form and five values don't need one.
