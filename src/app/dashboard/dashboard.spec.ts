@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FakeWorker, useFakeWorkers } from '../producer/fake-worker';
 import { createMetrics } from '../producer/metrics';
+import { ProducerService } from '../producer/producer.service';
 import { Dashboard } from './dashboard';
 
 describe('Dashboard', () => {
@@ -28,6 +29,8 @@ describe('Dashboard', () => {
   }
 
   it('should show unavailable values and zero volume before any data', () => {
+    const titles = Array.from(page.querySelectorAll('thead th'), (title) => title.textContent);
+    expect(titles).toEqual(['Symbol', 'Last price', 'Spread', 'Volume', 'VWAP', 'Imbalance']);
     expect(page.querySelectorAll('tbody tr')).toHaveLength(5);
     expect(cells(0)).toEqual(['ALFA', '—', '—', '0', '—', '—']);
     expect(page.querySelector('[role=status]')?.textContent?.trim()).toBe('Loading');
@@ -37,7 +40,14 @@ describe('Dashboard', () => {
   it('should format the metrics', async () => {
     const [alfa, beta] = createMetrics(2);
     const metrics = [
-      { ...alfa, lastPriceCents: 10200, spreadCents: 4, volume: 1040, vwapCents: 10150.4 },
+      {
+        ...alfa,
+        lastPriceCents: 10200,
+        spreadCents: 4,
+        volume: 1040,
+        vwapCents: 10150.4,
+        imbalance: 0,
+      },
       {
         ...beta,
         lastPriceCents: 500,
@@ -49,7 +59,7 @@ describe('Dashboard', () => {
     ];
     workers[0].reply({ type: 'snapshot', metrics });
     await fixture.whenStable();
-    expect(cells(0)).toEqual(['ALFA', '$102.00', '$0.04', '1,040', '$101.50', '—']);
+    expect(cells(0)).toEqual(['ALFA', '$102.00', '$0.04', '1,040', '$101.50', '0.00']);
     expect(cells(1)).toEqual(['BETA', '$5.00', '$0.01', '1', '$5.00', '-0.26']);
   });
 
@@ -64,14 +74,18 @@ describe('Dashboard', () => {
   });
 
   it('should show why the start failed and start again on retry', async () => {
-    workers[0].reply({ type: 'error', message: 'generator.wasm failed to load (404)' });
+    const settings = { instrumentCount: 2, updatesPerBatch: 10, batchIntervalMs: 50 };
+    TestBed.inject(ProducerService).apply(settings);
+    workers[1].reply({ type: 'error', message: 'generator.wasm failed to load (404)' });
     await fixture.whenStable();
     const alert = page.querySelector('[role=alert]')?.textContent;
     expect(alert).toContain('generator.wasm failed to load (404)');
     expect(alert).toContain('Press Retry');
+    expect(page.querySelector('table')).toBeNull();
 
     await click('Retry');
-    expect(workers).toHaveLength(2);
+    expect(workers).toHaveLength(3);
+    expect(workers[2].commands).toMatchObject([{ type: 'start', settings }]);
     expect(page.querySelector('[role=alert]')).toBeNull();
   });
 

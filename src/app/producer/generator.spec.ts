@@ -57,6 +57,15 @@ describe('generator', () => {
     }
   });
 
+  it('should not let a falling price go below $1', async () => {
+    const generate = await create(1, 1000, 8113);
+    let lowest = Infinity;
+    for (let i = 0; i < 100; i++) {
+      lowest = Math.min(lowest, ...toUpdates(generate()).map(({ bid }) => bid));
+    }
+    expect(lowest).toBe(100);
+  });
+
   it('should move each price in small steps, also between batches', async () => {
     const generate = await create(5, 100);
     const lastBids = new Map<number, number>();

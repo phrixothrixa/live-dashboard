@@ -35,6 +35,7 @@ describe('Settings', () => {
     expect(input('instrumentCount').value).toBe('5');
     expect(input('updatesPerBatch').value).toBe('100');
     expect(input('batchIntervalMs').value).toBe('500');
+    expect(page.textContent).toContain('Enter a whole number from 50 to 2000.');
   });
 
   it.each([

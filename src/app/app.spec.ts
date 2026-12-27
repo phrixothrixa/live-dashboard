@@ -22,6 +22,12 @@ describe('App', () => {
     await fixture.whenStable();
   }
 
+  async function clickLink(label: string): Promise<void> {
+    const links = Array.from(page.querySelectorAll('a'));
+    links.find((link) => link.textContent.trim() === label)!.click();
+    await fixture.whenStable();
+  }
+
   it('should render the title', () => {
     expect(page.querySelector('h1')?.textContent).toContain('Live dashboard');
   });
@@ -36,9 +42,9 @@ describe('App', () => {
     await fixture.whenStable();
     page.querySelector('button')!.click();
 
-    await openPage('/settings');
+    await clickLink('Settings');
     expect(page.querySelector('h2')?.textContent).toBe('Settings');
-    await openPage('/');
+    await clickLink('Dashboard');
 
     expect(page.querySelector('[role=status]')?.textContent?.trim()).toBe('Paused');
     expect(workers).toHaveLength(1);
@@ -47,10 +53,17 @@ describe('App', () => {
 
   it('should open the dashboard with the new run after apply', async () => {
     await openPage('/settings');
+    const input = page.querySelector('input')!;
+    input.value = '2';
+    input.dispatchEvent(new Event('input'));
     page.querySelector('button')!.click();
     await fixture.whenStable();
 
     expect(page.querySelector('h2')?.textContent).toBe('Market');
+    expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(workers).toHaveLength(2);
+
+    await openPage('/settings');
+    expect(page.querySelector('input')!.value).toBe('2');
   });
 });
