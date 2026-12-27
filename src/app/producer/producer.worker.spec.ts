@@ -1,15 +1,18 @@
 import wasm from '../../../wasm/generator.wasm' with { loader: 'binary' };
+import { createGenerator } from './generator';
 import { WorkerCommand, WorkerMessage } from './messages';
-import './producer.worker';
+import { addBatch, createMetrics } from './metrics';
 
 const SETTINGS = { instrumentCount: 2, updatesPerBatch: 100, batchIntervalMs: 50 };
 
 describe('producer.worker', () => {
   let messages: WorkerMessage[];
+  let send: (command: WorkerCommand) => void;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.useFakeTimers();
     messages = [];
+    await loadWorker();
   });
 
   afterEach(() => {
@@ -17,8 +20,12 @@ describe('producer.worker', () => {
     vi.unstubAllGlobals();
   });
 
-  function send(command: WorkerCommand): void {
-    dispatchEvent(new MessageEvent('message', { data: command }));
+  async function loadWorker(): Promise<void> {
+    vi.stubGlobal('addEventListener', (_: string, listener: (event: object) => void) => {
+      send = (data) => listener({ data });
+    });
+    vi.resetModules();
+    await import('./producer.worker');
   }
 
   function start(response: Response): Promise<void> {
@@ -49,6 +56,21 @@ describe('producer.worker', () => {
     send({ type: 'resume' });
     vi.advanceTimersByTime(50);
     expect(messages).toHaveLength(3);
+  });
+
+  it.each([
+    [7, 7],
+    [0, 1],
+  ])('should turn the random number %i into the seed %i', async (random, seed) => {
+    vi.stubGlobal('crypto', { getRandomValues: (values: Uint32Array) => values.fill(random) });
+    await loadWorker();
+    await start(new Response(wasm));
+    vi.advanceTimersByTime(50);
+
+    const generate = await createGenerator(wasm, seed, SETTINGS);
+    const metrics = createMetrics(SETTINGS.instrumentCount);
+    addBatch(metrics, generate());
+    expect(messages[1]).toEqual({ type: 'snapshot', metrics });
   });
 
   it('should report when the Wasm file is missing', async () => {
