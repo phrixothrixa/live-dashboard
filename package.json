@@ -10,7 +10,7 @@
     "build:wasm": "asc wasm/generator.ts --outFile wasm/generator.wasm --optimize --use abort=",
     "prestart": "npm run build:wasm",
     "prebuild": "npm run build:wasm",
-    "pretest": "npm run build:wasm"
+    "pretest": "npm run build:wasm && tsc --project tsconfig.worker.json"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
