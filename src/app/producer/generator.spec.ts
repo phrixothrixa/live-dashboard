@@ -88,11 +88,11 @@ describe('generator', () => {
     }
   });
 
-  it('should explain when the file is not a Wasm module', async () => {
+  it('should say why the Wasm file cannot be started', async () => {
     const page = new TextEncoder().encode('<!doctype html>');
     await expect(
       createGenerator(page, 1, { instrumentCount: 1, updatesPerBatch: 1, batchIntervalMs: 500 }),
-    ).rejects.toThrow('generator.wasm is not a valid Wasm file');
+    ).rejects.toThrow(/^generator\.wasm failed to start: .*expected magic word/);
   });
 
   it('should repeat a run for the same seed only', async () => {

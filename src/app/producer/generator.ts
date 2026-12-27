@@ -12,8 +12,8 @@ export async function createGenerator(
   seed: number,
   settings: ProducerSettings,
 ): Promise<() => Int32Array> {
-  const { instance } = await WebAssembly.instantiate(wasm).catch(() => {
-    throw new Error('generator.wasm is not a valid Wasm file');
+  const { instance } = await WebAssembly.instantiate(wasm).catch(({ message }: Error) => {
+    throw new Error(`generator.wasm failed to start: ${message}`);
   });
   const { memory, init, generate } = instance.exports as unknown as GeneratorExports;
   init(seed, settings.instrumentCount, settings.updatesPerBatch);
