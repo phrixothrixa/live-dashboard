@@ -18,9 +18,9 @@ A step is done when `npm test` and `npm run build` pass. Show the output, not a 
 # Working agreement
 
 - One step at a time. Stop after each step and wait for review.
-- Do not commit. Propose a message, I commit after reading the diff.
+- Commit and push only when I ask.
 - Smallest code that meets the brief. No options, layers or helpers for cases that cannot happen.
-- Comments explain why, never what.
+- No comments in the code. Use clear names instead.
 
 # Commits
 
