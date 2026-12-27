@@ -97,6 +97,11 @@ describe('ProducerService', () => {
     expect(service.status()).toBe('running');
   });
 
+  it('should drop the full stop of a browser error, because the pages add their own', () => {
+    workers[0].reply({ type: 'error', message: 'Failed to fetch.' });
+    expect(service.error()).toBe('Could not start the data producer: Failed to fetch');
+  });
+
   it('should report a worker script that cannot be loaded', () => {
     workers[0].onerror({});
     expect(service.status()).toBe('error');

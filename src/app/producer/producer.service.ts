@@ -82,15 +82,17 @@ export class ProducerService {
       case 'snapshot':
         this.metrics.set(message.metrics);
         break;
-      case 'error':
+      case 'error': {
+        const reason = message.message.replace(/\.$/, '');
         this.error.set(
           this.status() === 'loading'
-            ? `Could not start the data producer: ${message.message}`
-            : `The data producer stopped unexpectedly: ${message.message}`,
+            ? `Could not start the data producer: ${reason}`
+            : `The data producer stopped unexpectedly: ${reason}`,
         );
         this.failedAt.set(new Date());
         this.status.set('error');
         break;
+      }
     }
   }
 
