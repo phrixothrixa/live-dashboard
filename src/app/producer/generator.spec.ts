@@ -1,0 +1,91 @@
+import wasm from '../../../public/generator.wasm' with { loader: 'binary' };
+import { createGenerator } from './generator';
+import { FIELDS_PER_UPDATE } from './metrics';
+
+interface Update {
+  instrument: number;
+  price: number;
+  tradeQuantity: number;
+  bid: number;
+  ask: number;
+  bidQuantity: number;
+  askQuantity: number;
+}
+
+function toUpdates(batch: Int32Array): Update[] {
+  return Array.from({ length: batch.length / FIELDS_PER_UPDATE }, (_, i) => {
+    const [instrument, price, tradeQuantity, bid, ask, bidQuantity, askQuantity] = batch.subarray(
+      i * FIELDS_PER_UPDATE,
+    );
+    return { instrument, price, tradeQuantity, bid, ask, bidQuantity, askQuantity };
+  });
+}
+
+function create(instrumentCount: number, updatesPerBatch: number, seed = 1) {
+  return createGenerator(wasm, seed, { instrumentCount, updatesPerBatch, batchIntervalMs: 500 });
+}
+
+describe('generator', () => {
+  it.each([1, 100, 1000])('should fill a batch of %i updates', async (size) => {
+    const generate = await create(5, size);
+    const updates = toUpdates(generate());
+    expect(updates).toHaveLength(size);
+    // An unwritten update would have a zero price.
+    expect(updates.every(({ price }) => price > 0)).toBe(true);
+  });
+
+  it('should use every instrument and no others', async () => {
+    const generate = await create(50, 1000);
+    const instruments = new Set(toUpdates(generate()).map(({ instrument }) => instrument));
+    expect([...instruments].sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i));
+  });
+
+  it('should only generate valid values', async () => {
+    const generate = await create(50, 1000);
+    for (let i = 0; i < 100; i++) {
+      const invalid = toUpdates(generate()).filter(
+        ({ price, tradeQuantity, bid, ask, bidQuantity, askQuantity }) =>
+          !(
+            bid > 0 &&
+            bid < ask &&
+            (price === bid || price === ask) &&
+            tradeQuantity > 0 &&
+            bidQuantity >= 0 &&
+            askQuantity >= 0
+          ),
+      );
+      expect(invalid).toEqual([]);
+    }
+  });
+
+  it('should move each price in small steps, also between batches', async () => {
+    const generate = await create(5, 100);
+    const lastBids = new Map<number, number>();
+    for (let i = 0; i < 100; i++) {
+      for (const { instrument, bid } of toUpdates(generate())) {
+        const lastBid = lastBids.get(instrument) ?? bid;
+        expect(Math.abs(bid - lastBid)).toBeLessThanOrEqual(lastBid / 1000 + 1);
+        lastBids.set(instrument, bid);
+      }
+    }
+  });
+
+  it('should explain when the file is not a Wasm module', async () => {
+    // Some hosts answer a missing file with the index page instead of a 404.
+    const page = new TextEncoder().encode('<!doctype html>');
+    await expect(
+      createGenerator(page, 1, { instrumentCount: 1, updatesPerBatch: 1, batchIntervalMs: 500 }),
+    ).rejects.toThrow('generator.wasm is not a valid Wasm file');
+  });
+
+  it('should repeat a run for the same seed only', async () => {
+    const [first, same, other] = await Promise.all([
+      create(5, 100, 1),
+      create(5, 100, 1),
+      create(5, 100, 2),
+    ]);
+    const batch = first();
+    expect(same()).toEqual(batch);
+    expect(other()).not.toEqual(batch);
+  });
+});
