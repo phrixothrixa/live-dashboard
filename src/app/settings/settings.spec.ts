@@ -36,6 +36,7 @@ describe('Settings', () => {
     expect(input('updatesPerBatch').value).toBe('100');
     expect(input('batchIntervalMs').value).toBe('500');
     expect(page.textContent).toContain('Enter a whole number from 50 to 2000.');
+    expect(page.textContent).not.toContain('Not valid.');
   });
 
   it.each([
@@ -50,6 +51,7 @@ describe('Settings', () => {
   ])('should not apply %s = "%s" and should focus the field', async (id, value) => {
     await enter(id, value);
     expect(input(id).getAttribute('aria-invalid')).toBe('true');
+    expect(page.querySelector(`#${id}-hint`)?.textContent).toContain('Not valid.');
 
     await apply();
     expect(workers).toHaveLength(1);

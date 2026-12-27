@@ -12,6 +12,9 @@
         [attr.aria-describedby]="field.key + '-hint'"
       />
       <p class="hint" [id]="field.key + '-hint'" [class.invalid]="form[field.key]().invalid()">
+        @if (form[field.key]().invalid()) {
+          Not valid.
+        }
         Enter a whole number from {{ limits[field.key].min }} to {{ limits[field.key].max }}.
       </p>
     </div>
