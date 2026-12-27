@@ -1,6 +1,7 @@
 import { DOCUMENT, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, Observable, of, Subject, switchMap } from 'rxjs';
+import wasmPath from '../../../wasm/generator.wasm' with { loader: 'file' };
 import { WorkerCommand, WorkerMessage } from './messages';
 import { createMetrics, InstrumentMetrics } from './metrics';
 import { DEFAULT_SETTINGS, ProducerSettings } from './producer-settings';
@@ -15,7 +16,7 @@ export const WORKER_FACTORY = new InjectionToken<() => Worker>('WORKER_FACTORY',
 @Injectable({ providedIn: 'root' })
 export class ProducerService {
   private readonly createWorker = inject(WORKER_FACTORY);
-  private readonly wasmUrl = new URL('generator.wasm', inject(DOCUMENT).baseURI).href;
+  private readonly wasmUrl = new URL(wasmPath, inject(DOCUMENT).baseURI).href;
   private readonly runs = new Subject<ProducerSettings>();
   private worker!: Worker;
 

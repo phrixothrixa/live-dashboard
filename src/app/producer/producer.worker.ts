@@ -26,7 +26,7 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerCommand>) => {
 });
 
 async function start(wasmUrl: string, settings: ProducerSettings): Promise<void> {
-  const response = await fetch(wasmUrl, { cache: 'no-cache' });
+  const response = await fetch(wasmUrl);
   if (!response.ok) {
     throw new Error(`generator.wasm failed to load (${response.status})`);
   }

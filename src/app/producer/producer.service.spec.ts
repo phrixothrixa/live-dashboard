@@ -30,7 +30,7 @@ describe('ProducerService', () => {
     expect(workers[0].commands).toEqual([
       {
         type: 'start',
-        wasmUrl: 'https://example.com/live-dashboard/generator.wasm',
+        wasmUrl: 'https://example.com/live-dashboard/media/generator.wasm',
         settings: DEFAULT_SETTINGS,
       },
     ]);

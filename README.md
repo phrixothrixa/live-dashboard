@@ -13,7 +13,7 @@ npm test
 npm run build  # output in dist/
 ```
 
-`npm start`, `npm test` and `npm run build` compile `wasm/` to `public/generator.wasm` first. Use them instead of calling `ng` directly.
+`npm start`, `npm test` and `npm run build` compile `wasm/generator.ts` to `wasm/generator.wasm` first. Use them instead of calling `ng` directly.
 
 Every push to `main` runs the tests and, if they pass, deploys to GitHub Pages.
 

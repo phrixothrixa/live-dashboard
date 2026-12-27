@@ -1,4 +1,4 @@
-import wasm from '../../../public/generator.wasm' with { loader: 'binary' };
+import wasm from '../../../wasm/generator.wasm' with { loader: 'binary' };
 import { createGenerator } from './generator';
 import { FIELDS_PER_UPDATE } from './metrics';
 

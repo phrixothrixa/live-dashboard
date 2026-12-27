@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "build:wasm": "asc wasm/generator.ts --outFile public/generator.wasm --optimize --use abort=",
+    "build:wasm": "asc wasm/generator.ts --outFile wasm/generator.wasm --optimize --use abort=",
     "prestart": "npm run build:wasm",
     "prebuild": "npm run build:wasm",
     "pretest": "npm run build:wasm"

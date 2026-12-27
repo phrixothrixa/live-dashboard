@@ -1,4 +1,4 @@
-import wasm from '../../../public/generator.wasm' with { loader: 'binary' };
+import wasm from '../../../wasm/generator.wasm' with { loader: 'binary' };
 import { WorkerCommand, WorkerMessage } from './messages';
 import './producer.worker';
 
@@ -51,9 +51,9 @@ describe('producer.worker', () => {
     expect(messages).toHaveLength(3);
   });
 
-  it('should ask the server for the current Wasm file and report when it is missing', async () => {
+  it('should report when the Wasm file is missing', async () => {
     await start(new Response(null, { status: 404 }));
-    expect(fetch).toHaveBeenCalledWith('generator.wasm', { cache: 'no-cache' });
+    expect(fetch).toHaveBeenCalledWith('generator.wasm');
     expect(messages).toEqual([{ type: 'error', message: 'generator.wasm failed to load (404)' }]);
   });
 });

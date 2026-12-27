@@ -1,7 +1,7 @@
 # Commands
 
 - Install: `npm ci`
-- Wasm only: `npm run build:wasm` (writes `public/generator.wasm`, generated, not in git)
+- Wasm only: `npm run build:wasm` (writes `wasm/generator.wasm`, generated, not in git)
 - Dev / test / build: `npm start`, `npm test`, `npm run build`. Each one builds the Wasm first, so a clean clone works.
 
 A step is done when `npm test` and `npm run build` pass. Show the output, not a summary of it.

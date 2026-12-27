@@ -5,7 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
-/public/generator.wasm
+/wasm/generator.wasm
 
 # Node
 /node_modules
