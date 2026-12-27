@@ -63,6 +63,14 @@ describe('Dashboard', () => {
     expect(cells(1)).toEqual(['BETA', '$5.00', '$0.01', '1', '$5.00', '-0.26']);
   });
 
+  it('should show a dash for an empty order book, also after trades', async () => {
+    const [alfa] = createMetrics(1);
+    const metrics = [{ ...alfa, lastPriceCents: 500, spreadCents: 1, volume: 1, vwapCents: 500 }];
+    workers[0].reply({ type: 'snapshot', metrics });
+    await fixture.whenStable();
+    expect(cells(0)).toEqual(['ALFA', '$5.00', '$0.01', '1', '$5.00', '—']);
+  });
+
   it('should pause and resume', async () => {
     workers[0].reply({ type: 'started' });
     await fixture.whenStable();
