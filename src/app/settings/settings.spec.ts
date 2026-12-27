@@ -81,6 +81,11 @@ describe('Settings', () => {
     ]);
   });
 
+  it('should start a new run when nothing was edited', async () => {
+    await apply();
+    expect(workers).toHaveLength(2);
+  });
+
   it('should show why the producer failed', async () => {
     workers[0].reply({ type: 'error', message: 'generator.wasm failed to load (404)' });
     await fixture.whenStable();
