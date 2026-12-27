@@ -53,6 +53,7 @@ export class ProducerService {
   }
 
   resume(): void {
+    if (this.status() !== 'paused') return;
     this.send({ type: 'resume' });
     this.status.set('running');
   }

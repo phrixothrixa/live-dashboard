@@ -73,6 +73,15 @@ describe('Dashboard', () => {
     expect(workers[0].commands.at(-1)).toEqual({ type: 'resume' });
   });
 
+  it('should keep a crash visible when Pause is clicked before the page shows it', async () => {
+    workers[0].reply({ type: 'started' });
+    await fixture.whenStable();
+
+    workers[0].onerror({ message: 'unreachable' });
+    await click('Pause');
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('unreachable');
+  });
+
   it('should show why the start failed and start again on retry', async () => {
     const settings = { instrumentCount: 2, updatesPerBatch: 10, batchIntervalMs: 50 };
     TestBed.inject(ProducerService).apply(settings);
