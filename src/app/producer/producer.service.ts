@@ -1,6 +1,6 @@
 import { DOCUMENT, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject, switchMap } from 'rxjs';
+import { catchError, Observable, of, Subject, switchMap } from 'rxjs';
 import { WorkerCommand, WorkerMessage } from './messages';
 import { createMetrics, InstrumentMetrics } from './metrics';
 import { DEFAULT_SETTINGS, ProducerSettings } from './producer-settings';
@@ -28,7 +28,11 @@ export class ProducerService {
   constructor() {
     this.runs
       .pipe(
-        switchMap((settings) => this.run(settings)),
+        switchMap((settings) =>
+          this.run(settings).pipe(
+            catchError(({ message }: Error) => of<WorkerMessage>({ type: 'error', message })),
+          ),
+        ),
         takeUntilDestroyed(),
       )
       .subscribe((message) => this.handle(message));

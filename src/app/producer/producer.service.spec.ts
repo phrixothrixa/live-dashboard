@@ -103,6 +103,19 @@ describe('ProducerService', () => {
     expect(workers[0].terminated).toBe(true);
   });
 
+  it('should report a worker that cannot be created and allow a new run', () => {
+    vi.spyOn(workers, 'push').mockImplementationOnce(() => {
+      throw new Error('blocked');
+    });
+    service.apply(DEFAULT_SETTINGS);
+    expect(service.status()).toBe('error');
+    expect(service.error()).toBe('Could not start the data producer: blocked');
+
+    service.apply(DEFAULT_SETTINGS);
+    workers[1].reply({ type: 'started' });
+    expect(service.status()).toBe('running');
+  });
+
   it('should not call a crash during the run a failed start', () => {
     startWithTrades();
     workers[0].onerror({ message: 'unreachable' });
