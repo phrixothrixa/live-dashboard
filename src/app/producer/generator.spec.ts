@@ -30,7 +30,6 @@ describe('generator', () => {
     const generate = await create(5, size);
     const updates = toUpdates(generate());
     expect(updates).toHaveLength(size);
-    // An unwritten update would have a zero price.
     expect(updates.every(({ price }) => price > 0)).toBe(true);
   });
 
@@ -71,7 +70,6 @@ describe('generator', () => {
   });
 
   it('should explain when the file is not a Wasm module', async () => {
-    // Some hosts answer a missing file with the index page instead of a 404.
     const page = new TextEncoder().encode('<!doctype html>');
     await expect(
       createGenerator(page, 1, { instrumentCount: 1, updatesPerBatch: 1, batchIntervalMs: 500 }),

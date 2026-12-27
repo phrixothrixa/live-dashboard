@@ -5,13 +5,11 @@ export interface InstrumentMetrics {
   lastPriceCents: number | null;
   spreadCents: number | null;
   volume: number;
-  // Kept next to the VWAP so that it stays exact without storing past trades.
   tradedValueCents: number;
   vwapCents: number | null;
   imbalance: number | null;
 }
 
-// Positions inside one update, in the order wasm/generator.ts writes them.
 export const FIELDS_PER_UPDATE = 7;
 const INSTRUMENT = 0;
 const PRICE = 1;

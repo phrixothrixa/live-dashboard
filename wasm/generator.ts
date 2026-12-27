@@ -1,7 +1,5 @@
-// The worker reads the same 7 positions by name, see src/app/producer/metrics.ts.
 const FIELDS_PER_UPDATE = 7;
 
-// A long random walk would otherwise reach zero or overflow i32.
 const MIN_BID: i32 = 100;
 const MAX_BID: i32 = 1_000_000;
 
@@ -9,7 +7,6 @@ let state: u32;
 let bids = new StaticArray<i32>(0);
 let batch = new StaticArray<i32>(0);
 
-// xorshift32. A zero seed would only ever produce zeros.
 function random(): u32 {
   state ^= state << 13;
   state ^= state >> 17;
@@ -34,7 +31,6 @@ export function generate(): usize {
   for (let i = 0; i < batch.length; i += FIELDS_PER_UPDATE) {
     const instrument = randomBetween(0, bids.length - 1);
     const previousBid = bids[instrument];
-    // About 0.1% of the price, so cheap and expensive instruments move alike.
     const maxStep = previousBid / 1000 + 1;
     const bid = min(MAX_BID, max(MIN_BID, previousBid + randomBetween(-maxStep, maxStep)));
     const ask = bid + randomBetween(1, maxStep);

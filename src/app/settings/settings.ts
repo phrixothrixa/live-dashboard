@@ -28,7 +28,6 @@ export class Settings {
       for (const { key } of FIELDS) {
         min(path[key], SETTING_LIMITS[key].min);
         max(path[key], SETTING_LIMITS[key].max);
-        // Also rejects an empty field, which min and max let through.
         validate(path[key], ({ value }) =>
           Number.isInteger(value()) ? undefined : { kind: 'integer' },
         );
@@ -44,6 +43,5 @@ export class Settings {
       },
     },
   );
-  // Any edit after Apply hides the confirmation, because the new values are not running yet.
   protected readonly applied = linkedSignal({ source: this.model, computation: () => false });
 }

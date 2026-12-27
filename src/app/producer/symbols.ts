@@ -1,4 +1,3 @@
-// One fictional symbol for each possible instrument. The generator only knows the index.
 // prettier-ignore
 export const SYMBOLS = [
   'ALFA', 'BETA', 'GAMA', 'DELT', 'EPSO', 'ZETO', 'ETRA', 'THEO', 'IOTO', 'KAPA',

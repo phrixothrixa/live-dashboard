@@ -44,17 +44,14 @@
 }
 
 .table {
-  // Scrolls in its own box, because the titles can only stick inside the element that scrolls.
   max-height: max(20rem, calc(100dvh - 13rem));
   overflow: auto;
 }
 
 table {
   width: 100%;
-  // Fixed columns, so that they don't shift while the numbers change.
   table-layout: fixed;
   min-width: 40rem;
-  // Collapsed borders would not move along with the sticky cells.
   border-collapse: separate;
   border-spacing: 0;
   font-variant-numeric: tabular-nums;

@@ -15,7 +15,6 @@ export const WORKER_FACTORY = new InjectionToken<() => Worker>('WORKER_FACTORY',
 @Injectable({ providedIn: 'root' })
 export class ProducerService {
   private readonly createWorker = inject(WORKER_FACTORY);
-  // Resolved here because a relative URL in the worker would ignore the page's base href.
   private readonly wasmUrl = new URL('generator.wasm', inject(DOCUMENT).baseURI).href;
   private readonly runs = new Subject<ProducerSettings>();
   private worker!: Worker;
@@ -62,7 +61,6 @@ export class ProducerService {
       const worker = this.createWorker();
       worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) =>
         data.type === 'error' ? fail(data.message) : subscriber.next(data);
-      // The event has no message when the worker script itself could not be loaded.
       worker.onerror = (event) => fail(event.message || 'the worker script failed to load');
       this.worker = worker;
       this.send({ type: 'start', wasmUrl: this.wasmUrl, settings });
