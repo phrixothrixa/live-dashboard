@@ -9,7 +9,6 @@ permissions:
   pages: write
   id-token: write
 
-# Two deploys at once could publish the older push last.
 concurrency: pages
 
 jobs:
@@ -27,8 +26,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build -- --base-href /live-dashboard/
-      # GitHub Pages looks for a real file at /settings. Its 404 page has to be the app.
-      - run: cp dist/live-dashboard/browser/index.html dist/live-dashboard/browser/404.html
+      - run: cp index.html settings.html && cp index.html 404.html
+        working-directory: dist/live-dashboard/browser
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/live-dashboard/browser
