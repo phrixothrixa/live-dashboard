@@ -57,6 +57,16 @@ describe('generator', () => {
     }
   });
 
+  it('should let prices rise and fall, with trades at the bid and at the ask', async () => {
+    const generate = await create(1, 100);
+    const updates = toUpdates(generate());
+    const moves = updates.slice(1).map(({ bid }, i) => Math.sign(bid - updates[i].bid));
+    expect(moves).toContain(1);
+    expect(moves).toContain(-1);
+    expect(updates.some(({ price, bid }) => price === bid)).toBe(true);
+    expect(updates.some(({ price, ask }) => price === ask)).toBe(true);
+  });
+
   it('should not let a falling price go below $1', async () => {
     const generate = await create(1, 1000, 8113);
     let lowest = Infinity;
